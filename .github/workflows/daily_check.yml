@@ -1,0 +1,42 @@
+# ──────────────────────────────────────────────────────────────
+# WindshieldWatch — Daily Overnight Check
+#
+# Runs at 8 PM CST (2:00 AM UTC) every day.
+# Fetches the overnight forecast and emails the recommendation.
+# ──────────────────────────────────────────────────────────────
+
+name: Daily Windshield Check
+
+on:
+  # 2:00 AM UTC = 8:00 PM CST (winter) / 9:00 PM CDT (summer)
+  schedule:
+    - cron: "0 2 * * *"
+
+  # Allow manual runs for testing
+  workflow_dispatch:
+
+jobs:
+  check-and-notify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run WindshieldWatch
+        env:
+          LATITUDE: ${{ secrets.LATITUDE }}
+          LONGITUDE: ${{ secrets.LONGITUDE }}
+          TIMEZONE: ${{ secrets.TIMEZONE }}
+          EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
+          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
+          RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
+        run: python main.py
