@@ -7,6 +7,7 @@ forecast data and return it as a clean pandas DataFrame.
 
 import requests
 import pandas as pd
+from zoneinfo import ZoneInfo
 
 
 # Open-Meteo API endpoint (free, no key needed)
@@ -78,15 +79,19 @@ def get_overnight_forecast(
     """
     Return only the overnight window (8 PM tonight → 7 AM tomorrow).
 
-    The times returned by Open-Meteo are already in the requested local
-    timezone, so we compare naive timestamps directly.
+    Uses the requested timezone to build the window so this works
+    correctly on both your local machine AND a GitHub Actions runner
+    (which defaults to UTC).
     """
     df = fetch_forecast(latitude, longitude, timezone)
 
-    # Build the overnight window: today at 8 PM → tomorrow at 7 AM
-    today = pd.Timestamp.now().normalize()  # midnight today (naive)
-    start = today + pd.Timedelta(hours=20)  # 8 PM
-    end = today + pd.Timedelta(days=1, hours=7)  # 7 AM next day
+    # Build the overnight window in the *requested* timezone so it
+    # matches the naive local timestamps Open-Meteo returns.
+    now_local = pd.Timestamp.now(tz=ZoneInfo(timezone))
+    today_local = now_local.normalize()  # midnight today, local
+
+    start = (today_local + pd.Timedelta(hours=20)).tz_convert(None)   # 8 PM
+    end = (today_local + pd.Timedelta(days=1, hours=7)).tz_convert(None)  # 7 AM
 
     overnight = df[(df["time"] >= start) & (df["time"] <= end)].copy()
     overnight.reset_index(drop=True, inplace=True)
