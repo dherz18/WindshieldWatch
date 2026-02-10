@@ -1,16 +1,16 @@
 # ──────────────────────────────────────────────────────────────
 # WindshieldWatch — Daily Overnight Check
 #
-# Runs at 8 PM CST (2:00 AM UTC) every day.
+# Runs at 7 PM CST (1:00 AM UTC) every day.
 # Fetches the overnight forecast and emails the recommendation.
 # ──────────────────────────────────────────────────────────────
 
 name: Daily Windshield Check
 
 on:
-  # 2:00 AM UTC = 8:00 PM CST (winter) / 9:00 PM CDT (summer)
+  # 1:00 AM UTC = 7:00 PM CST (winter) / 8:00 PM CDT (summer)
   schedule:
-    - cron: "0 2 * * *"
+    - cron: "0 1 * * *"
 
   # Allow manual runs for testing
   workflow_dispatch:

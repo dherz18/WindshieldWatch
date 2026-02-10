@@ -90,8 +90,8 @@ def get_overnight_forecast(
     now_local = pd.Timestamp.now(tz=ZoneInfo(timezone))
     today_local = now_local.normalize()  # midnight today, local
 
-    start = (today_local + pd.Timedelta(hours=20)).tz_convert(None)   # 8 PM
-    end = (today_local + pd.Timedelta(days=1, hours=7)).tz_convert(None)  # 7 AM
+    start = (today_local + pd.Timedelta(hours=20)).tz_localize(None)   # 8 PM
+    end = (today_local + pd.Timedelta(days=1, hours=7)).tz_localize(None)  # 7 AM
 
     overnight = df[(df["time"] >= start) & (df["time"] <= end)].copy()
     overnight.reset_index(drop=True, inplace=True)
